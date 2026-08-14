@@ -689,7 +689,7 @@ index 3b7ba88fd..440888507 100644
 2.39.5 (Apple Git-154)
 
 
-From 0c2ba28965b6b81e67adf52c8c7223ffea60b306 Mon Sep 17 00:00:00 2001
+From b3b8d1eb44bd732333d7f3ee82473244bc2ada22 Mon Sep 17 00:00:00 2001
 From: Tooraj Taraz <tooraj.taraz@yahoo.com>
 Date: Wed, 31 Dec 2025 00:35:50 +0100
 Subject: [PATCH 10/11] Add camera support for Surface Pro 9
@@ -702,8 +702,8 @@ Patchset: cameras
  drivers/media/i2c/ov13858.c                   | 158 +++++++++++++++++-
  drivers/media/i2c/ov5693.c                    |   1 +
  drivers/media/pci/intel/ipu-bridge.c          |   4 +
- drivers/platform/x86/intel/int3472/discrete.c |  12 ++
- 4 files changed, 173 insertions(+), 2 deletions(-)
+ drivers/platform/x86/intel/int3472/discrete.c |   9 +
+ 4 files changed, 170 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/media/i2c/ov13858.c b/drivers/media/i2c/ov13858.c
 index 162b49046..85cd0c98a 100644
@@ -980,19 +980,18 @@ index fc6608e33..7ce4692d3 100644
  	IPU_SENSOR_CONFIG("INT3474", 1, 180000000),
  	/* Omnivision OV5670 */
 diff --git a/drivers/platform/x86/intel/int3472/discrete.c b/drivers/platform/x86/intel/int3472/discrete.c
-index 115bb3757..3d28c0d4c 100644
+index 115bb3757..9cfbec853 100644
 --- a/drivers/platform/x86/intel/int3472/discrete.c
 +++ b/drivers/platform/x86/intel/int3472/discrete.c
-@@ -345,6 +345,8 @@ static int skl_int3472_handle_gpio_resources(struct acpi_resource *ares,
+@@ -345,6 +345,7 @@ static int skl_int3472_handle_gpio_resources(struct acpi_resource *ares,
  	case INT3472_GPIO_TYPE_POWER_ENABLE:
  	case INT3472_GPIO_TYPE_DOVDD:
  	case INT3472_GPIO_TYPE_HANDSHAKE:
 +	case 0x08:  /* Surface Pro 9 power rails */
-+	case 0x10:
  		gpio = skl_int3472_gpiod_get_from_temp_lookup(int3472, agpio, con_id, gpio_flags);
  		if (IS_ERR(gpio)) {
  			ret = PTR_ERR(gpio);
-@@ -376,6 +378,16 @@ static int skl_int3472_handle_gpio_resources(struct acpi_resource *ares,
+@@ -376,6 +377,14 @@ static int skl_int3472_handle_gpio_resources(struct acpi_resource *ares,
  			if (ret)
  				err_msg = "Failed to register regulator\n";
  
@@ -1004,8 +1003,6 @@ index 115bb3757..3d28c0d4c 100644
 +			if (ret)
 +				err_msg = "Failed to register regulator\n";
 +
-+			break;
-+		case 0x10:
  			break;
  		default: /* Never reached */
  			ret = -EINVAL;
@@ -1013,7 +1010,7 @@ index 115bb3757..3d28c0d4c 100644
 2.39.5 (Apple Git-154)
 
 
-From 61dedaa47ae70f8907642e972ee4ef0a448363c7 Mon Sep 17 00:00:00 2001
+From 6eaf105fcb8acc1d7698ddbfdf990d8b1cf3aea9 Mon Sep 17 00:00:00 2001
 From: gabrielstedman <gabrielstedman@users.noreply.github.com>
 Date: Fri, 13 Mar 2026 08:52:07 +0000
 Subject: [PATCH 11/11] media: ipu-bridge: Add front camera rotation quirks for
